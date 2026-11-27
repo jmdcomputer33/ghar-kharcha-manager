@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#176b55">
+<title>घर खर्चा मैनेजर</title>
+<link rel="manifest" href="manifest.json">
+<style>
+:root{--green:#176b55;--green2:#e7f4ef;--ink:#172b25;--muted:#687a73;--bg:#f3f7f5;--line:#e0e9e4;--red:#c44949;--amber:#b7791f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(130deg,#145b49,#21866a);color:#fff;padding:22px 17px 25px;border-radius:0 0 22px 22px}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:22px;margin:0}header p{margin:5px 0 0;color:#d8eee6;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px 13px 90px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:white;padding:6px;border-radius:14px;box-shadow:0 2px 10px #173f7010;margin-top:-10px;position:relative}
+.tab{border:0;background:transparent;color:#63736d;border-radius:10px;padding:10px 3px;font-size:12px;font-weight:700}
+.tab.active{background:var(--green2);color:var(--green)}
+.page{display:none}.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:15px 0}
+.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #183b2e08}
+.metric small{color:var(--muted);font-size:12px}.metric strong{display:block;font-size:21px;margin-top:5px}
+.metric .sub{font-size:11px;color:var(--muted);margin-top:3px}
+.section-title{font-size:16px;font-weight:800;margin:18px 2px 10px}
+label{display:block;font-size:12px;font-weight:700;color:#50635b;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d8e3dd;border-radius:10px;background:#fff;color:var(--ink);font:inherit;font-size:14px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b5515}
+textarea{min-height:65px;resize:vertical}
+button{font:inherit;cursor:pointer}
+.btn{border:0;border-radius:10px;background:var(--green);color:white;padding:12px 15px;font-weight:750}
+.btn.secondary{background:var(--green2);color:var(--green)}
+.btn.danger{background:#fff0f0;color:var(--red)}
+.btn.full{width:100%;margin-top:14px}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.progress{height:10px;background:#edf2ef;border-radius:99px;overflow:hidden;margin:9px 0 5px}
+.progress span{display:block;height:100%;background:var(--green);border-radius:99px}
+.progress.over span{background:var(--red)}
+.muted{color:var(--muted);font-size:12px}
+.item{display:flex;justify-content:space-between;gap:10px;padding:12px 2px;border-bottom:1px solid var(--line);align-items:center}
+.item:last-child{border-bottom:0}
+.item-title{font-weight:750;font-size:14px}.item-meta{font-size:11px;color:var(--muted);margin-top:3px}
+.amount{font-weight:800;white-space:nowrap}.expense{color:var(--red)}.income{color:var(--green)}
+.actions{display:flex;gap:5px;margin-top:5px}.tiny{border:0;border-radius:7px;padding:5px 8px;font-size:11px;background:#edf4f0;color:#315d4d}
+.empty{text-align:center;color:var(--muted);padding:24px 10px;font-size:13px}
+.pill{display:inline-block;background:#eef5f1;color:#426558;padding:4px 8px;border-radius:20px;font-size:11px}
+.category-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.cat{background:#eff6f2;border-radius:20px;padding:7px 10px;font-size:12px}
+.report-line{display:flex;justify-content:space-between;font-size:13px;margin:10px 0 5px}
+footer{text-align:center;color:#91a098;font-size:10px;margin:25px 0}
+.notice{background:#fff8e7;border:1px solid #f2dfb5;color:#7a5b20;border-radius:10px;padding:10px;font-size:12px;margin-top:10px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}main{padding-top:20px}.tab{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="headrow"><div><h1>🏠 घर खर्चा मैनेजर</h1><p>आपके घर का बजट और खर्च — एक ही जगह</p></div><span class="pill" style="background:#ffffff25;color:white">Offline App</span></div>
+</header>
+<main>
+ <nav class="tabs">
+  <button class="tab active" data-page="home">🏠 होम</button>
+  <button class="tab" data-page="add">➕ खर्च जोड़ें</button>
+  <button class="tab" data-page="budget">🎯 बजट</button>
+  <button class="tab" data-page="report">📊 रिपोर्ट</button>
+ </nav>
+
+ <section id="home" class="page active">
+  <div class="row" style="margin-top:15px">
+   <div><label for="dashMonth">महीना चुनें</label><input type="month" id="dashMonth"></div>
+   <button class="btn secondary" style="align-self:end" id="quickAdd">+ नया खर्च</button>
+  </div>
+  <div class="cards">
+   <div class="card metric"><small>कुल खर्च</small><strong id="totalExpense">₹0</strong><div class="sub">चुने हुए महीने में</div></div>
+   <div class="card metric"><small>कुल आमदनी</small><strong id="totalIncome">₹0</strong><div class="sub">चुने हुए महीने में</div></div>
+   <div class="card metric"><small>बची हुई रकम</small><strong id="balance">₹0</strong><div class="sub">आमदनी − खर्च</div></div>
+   <div class="card metric"><small>बजट बाकी</small><strong id="budgetLeft">₹0</strong><div class="sub" id="budgetCaption">मासिक बजट के अनुसार</div></div>
+  </div>
+  <div class="panel">
+   <div class="section-title" style="margin-top:0">महीने का बजट उपयोग</div>
+   <div class="report-line"><span id="budgetUsedLabel">₹0 खर्च</span><b id="budgetPercent">0%</b></div>
+   <div class="progress"><span id="budgetBar" style="width:0%"></span></div>
+   <div class="muted" id="budgetHint">बजट सेट करने के लिए बजट टैब खोलें।</div>
+  </div>
+  <div class="section-title">हाल के लेन-देन</div>
+  <div class="panel" id="recentList"></div>
+  <div class="section-title">किस सेक्टर में कितना खर्च?</div>
+  <div class="panel" id="sectorSummary"></div>
+ </section>
+
+ <section id="add" class="page">
+  <div class="section-title">नया लेन-देन दर्ज करें</div>
+  <div class="panel">
+   <form id="entryForm">
+    <input type="hidden" id="editId">
+    <label>लेन-देन का प्रकार</label>
+    <select id="type"><option value="expense">खर्च (Expense)</option><option value="income">आमदनी (Income)</option></select>
+    <label>रकम (₹)</label><input type="number" id="amount" min="0.01" step="0.01" placeholder="जैसे 500" required>
+    <div class="row">
+     <div><label>कैटेगरी</label><select id="category"></select></div>
+     <div><label>सेक्टर / किस काम में?</label><select id="sector"></select></div>
+    </div>
+    <label>तारीख और समय</label><input type="datetime-local" id="dateTime" required>
+    <label>विवरण / नोट (वैकल्पिक)</label><textarea id="note" placeholder="जैसे महीने का राशन, बिजली बिल..."></textarea>
+    <button class="btn full" type="submit" id="saveEntry">सेव करें</button>
+    <button class="btn secondary full" type="button" id="cancelEdit" style="display:none">एडिट रद्द करें</button>
+   </form>
+  </div>
+  <div class="section-title">सभी लेन-देन</div>
+  <div class="panel">
+   <div class="row">
+    <div><label>महीना</label><input type="month" id="listMonth"></div>
+    <div><label>प्रकार</label><select id="listType"><option value="all">सभी</option><option value="expense">खर्च</option><option value="income">आमदनी</option></select></div>
+   </div>
+   <div id="allEntries"></div>
+  </div>
+ </section>
+
+ <section id="budget" class="page">
+  <div class="section-title">मासिक बजट सेट करें</div>
+  <div class="panel">
+   <label>किस महीने का बजट?</label><input type="month" id="budgetMonth">
+   <label>कुल मासिक बजट (₹)</label><input type="number" id="budgetAmount" min="0" step="0.01" placeholder="जैसे 25000">
+   <button class="btn full" id="saveBudget">बजट सेव करें</button>
+  </div>
+  <div class="section-title">कैटेगरी और सेक्टर खुद बनाएं</div>
+  <div class="panel">
+   <label>नई कैटेगरी का नाम</label>
+   <div class="row"><input id="newCategory" placeholder="जैसे पालतू जानवर"><button class="btn" id="addCategory" style="flex:0 0 auto">जोड़ें</button></div>
+   <div class="category-list" id="categoryList"></div>
+   <label style="margin-top:18px">नया सेक्टर का नाम</label>
+   <div class="row"><input id="newSector" placeholder="जैसे छत / मरम्मत"><button class="btn" id="addSector" style="flex:0 0 auto">जोड़ें</button></div>
+   <div class="category-list" id="sectorList"></div>
+   <div class="notice">कैटेगरी और सेक्टर हटाने पर पुराने रिकॉर्ड सुरक्षित रहेंगे।</div>
+  </div>
+ </section>
+
+ <section id="report" class="page">
+  <div class="section-title">खर्च की रिपोर्ट</div>
+  <div class="panel">
+   <label>रिपोर्ट का महीना</label><input type="month" id="reportMonth">
+   <div id="reportTotals"></div>
+  </div>
+  <div class="section-title">कैटेगरी के अनुसार खर्च</div><div class="panel" id="categoryReport"></div>
+  <div class="section-title">सेक्टर के अनुसार खर्च</div><div class="panel" id="sectorReport"></div>
+  <button class="btn full" id="exportCsv">⬇ Excel में खोलने के लिए CSV डाउनलोड करें</button>
+  <button class="btn secondary full" id="backupJson">डेटा बैकअप डाउनलोड करें (JSON)</button>
+  <div class="panel" style="margin-top:12px">
+   <label>बैकअप फाइल से डेटा वापस लाएं</label><input type="file" id="restoreFile" accept=".json,application/json">
+   <div class="muted">Restore करने पर मौजूदा डेटा बदल जाएगा। पहले बैकअप रखें।</div>
+  </div>
+ </section>
+ <footer>आपका डेटा इसी डिवाइस के ब्राउज़र में सेव रहता है। समय-समय पर बैकअप डाउनलोड करें।</footer>
+</main>
+<script>
+const DEFAULT_CATS=["राशन","दूध","बिजली बिल","पानी बिल","शिक्षा","दवाई","यात्रा","कपड़े","मोबाइल / इंटरनेट","मनोरंजन","किराया","अन्य"];
+const DEFAULT_SECTORS=["रसोई","घर","बच्चे","स्वास्थ्य","वाहन","शिक्षा","बिजली-पानी","व्यक्तिगत","अन्य"];
+const KEY="gharKharchaManager_v1";
+let data=loadData();
+function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||{entries:[],categories:DEFAULT_CATS,sectors:DEFAULT_SECTORS,budgets:{}}}catch(e){return{entries:[],categories:DEFAULT_CATS,sectors:DEFAULT_SECTORS,budgets:{}}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2})}
+function localDateTime(){const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,16)}
+function monthNow(){return new Date().toISOString().slice(0,7)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function monthOf(e){return (e.dateTime||"").slice(0,7)}
+function monthEntries(m){return data.entries.filter(e=>monthOf(e)===m)}
+function sum(arr,type){return arr.filter(e=>e.type===type).reduce((a,e)=>a+Number(e.amount),0)}
+function setPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===name));document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.page===name));if(name==="add")renderEntries()}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setPage(b.dataset.page));
+document.getElementById("quickAdd").onclick=()=>{resetForm();setPage("add")};
+["dashMonth","listMonth","budgetMonth","reportMonth"].forEach(id=>document.getElementById(id).value=monthNow());
+document.getElementById("dateTime").value=localDateTime();
+document.getElementById("dashMonth").onchange=renderHome;
+document.getElementById("listMonth").onchange=renderEntries;
+document.getElementById("listType").onchange=renderEntries;
+document.getElementById("reportMonth").onchange=renderReports;
+document.getElementById("budgetMonth").onchange=loadBudget;
+function fillSelects(){
+ const cat=document.getElementById("category"),sec=document.getElementById("sector");
+ cat.innerHTML=data.categories.map(x=>`<option>${esc(x)}</option>`).join("");
+ sec.innerHTML=data.sectors.map(x=>`<option>${esc(x)}</option>`).join("");
+}
+function resetForm(){document.getElementById("entryForm").reset();document.getElementById("editId").value="";document.getElementById("dateTime").value=localDateTime();document.getElementById("saveEntry").textContent="सेव करें";document.getElementById("cancelEdit").style.display="none";fillSelects()}
+document.getElementById("entryForm").onsubmit=e=>{
+ e.preventDefault();const id=document.getElementById("editId").value;
+ const item={id:id||String(Date.now()),type:document.getElementById("type").value,amount:Number(document.getElementById("amount").value),category:document.getElementById("category").value,sector:document.getElementById("sector").value,dateTime:document.getElementById("dateTime").value,note:document.getElementById("note").value.trim()};
+ if(!item.amount||item.amount<=0||!item.dateTime){alert("कृपया सही रकम और तारीख/समय भरें।");return}
+ if(id){data.entries=data.entries.map(x=>x.id===id?item:x)}else data.entries.push(item);
+ save();resetForm();alert(id?"रिकॉर्ड अपडेट हो गया।":"खर्च सेव हो गया।");
+};
+document.getElementById("cancelEdit").onclick=resetForm;
+function editEntry(id){const e=data.entries.find(x=>x.id===id);if(!e)return;setPage("add");fillSelects();document.getElementById("editId").value=e.id;document.getElementById("type").value=e.type;document.getElementById("amount").value=e.amount;document.getElementById("category").value=e.category;document.getElementById("sector").value=e.sector;document.getElementById("dateTime").value=e.dateTime;document.getElementById("note").value=e.note||"";document.getElementById("saveEntry").textContent="अपडेट करें";document.getElementById("cancelEdit").style.display="block";window.scrollTo(0,0)}
+function deleteEntry(id){if(confirm("क्या यह रिकॉर्ड हटाना चाहते हैं?")){data.entries=data.entries.filter(e=>e.id!==id);save()}}
+function entryHTML(e){return `<div class="item"><div style="min-width:0"><div class="item-title">${esc(e.category)} <span class="pill">${esc(e.sector)}</span></div><div class="item-meta">${esc(e.dateTime.replace("T"," "))}${e.note?" · "+esc(e.note):""}</div><div class="actions"><button class="tiny" onclick="editEntry('${esc(e.id)}')">एडिट</button><button class="tiny" onclick="deleteEntry('${esc(e.id)}')">हटाएं</button></div></div><div class="amount ${e.type}">${e.type==="income"?"+":"−"}${money(e.amount)}</div></div>`}
+function renderEntries(){const m=document.getElementById("listMonth").value,t=document.getElementById("listType").value;let arr=monthEntries(m).filter(e=>t==="all"||e.type===t).sort((a,b)=>b.dateTime.localeCompare(a.dateTime));document.getElementById("allEntries").innerHTML=arr.length?arr.map(entryHTML).join(""):'<div class="empty">इस महीने कोई रिकॉर्ड नहीं है।</div>'}
+function renderHome(){const m=document.getElementById("dashMonth").value,arr=monthEntries(m),ex=sum(arr,"expense"),inc=sum(arr,"income"),budget=Number(data.budgets[m]||0),left=budget-ex,pct=budget?ex/budget*100:0;
+ document.getElementById("totalExpense").textContent=money(ex);document.getElementById("totalIncome").textContent=money(inc);document.getElementById("balance").textContent=money(inc-ex);document.getElementById("budgetLeft").textContent=money(left);document.getElementById("budgetCaption").textContent=budget?"मासिक बजट "+money(budget):"अभी बजट सेट नहीं है";
+ document.getElementById("budgetUsedLabel").textContent=money(ex)+" खर्च";document.getElementById("budgetPercent").textContent=budget?Math.round(pct)+"%":"—";const bar=document.getElementById("budgetBar");bar.style.width=Math.min(100,pct)+"%";bar.parentElement.classList.toggle("over",pct>100);document.getElementById("budgetHint").textContent=budget?(left>=0?money(left)+" बजट बाकी है":money(-left)+" बजट से ज्यादा खर्च हो गया"):"बजट टैब में इस महीने की सीमा तय करें।";
+ let recent=[...arr].sort((a,b)=>b.dateTime.localeCompare(a.dateTime)).slice(0,6);document.getElementById("recentList").innerHTML=recent.length?recent.map(entryHTML).join(""):'<div class="empty">अभी कोई खर्च दर्ज नहीं है। + खर्च जोड़ें से शुरुआत करें।</div>';
+ const sectors={};arr.filter(e=>e.type==="expense").forEach(e=>sectors[e.sector]=(sectors[e.sector]||0)+Number(e.amount));document.getElementById("sectorSummary").innerHTML=Object.keys(sectors).length?Object.entries(sectors).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="report-line"><span>${esc(k)}</span><b>${money(v)}</b></div>`).join(""):'<div class="empty">इस महीने सेक्टर के अनुसार खर्च नहीं है।</div>';
+}
+function loadBudget(){const m=document.getElementById("budgetMonth").value;document.getElementById("budgetAmount").value=data.budgets[m]??""}
+document.getElementById("saveBudget").onclick=()=>{const m=document.getElementById("budgetMonth").value,v=Number(document.getElementById("budgetAmount").value);if(!m||v<0||!Number.isFinite(v)){alert("सही महीना और बजट दर्ज करें।");return}data.budgets[m]=v;save();alert("बजट सेव हो गया।")};
+function renderTags(){document.getElementById("categoryList").innerHTML=data.categories.map((x,i)=>`<span class="cat">${esc(x)} <button class="tiny" onclick="removeTag('categories',${i})">×</button></span>`).join("");document.getElementById("sectorList").innerHTML=data.sectors.map((x,i)=>`<span class="cat">${esc(x)} <button class="tiny" onclick="removeTag('sectors',${i})">×</button></span>`).join("");fillSelects()}
+function addTag(which,input){const el=document.getElementById(input),v=el.value.trim();if(!v)return; if(data[which].some(x=>x.toLowerCase()===v.toLowerCase())){alert("यह नाम पहले से मौजूद है।");return}data[which].push(v);el.value="";save()}
+document.getElementById("addCategory").onclick=()=>addTag("categories","newCategory");
+document.getElementById("addSector").onclick=()=>addTag("sectors","newSector");
+function removeTag(which,i){if(data[which].length<=1){alert("कम से कम एक विकल्प रखना जरूरी है।");return}if(confirm("इस विकल्प को सूची से हटाएं? पुराने लेन-देन सुरक्षित रहेंगे।")){data[which].splice(i,1);save()}}
+function grouped(arr,key){const out={};arr.filter(e=>e.type==="expense").forEach(e=>out[e[key]]=(out[e[key]]||0)+Number(e.amount));return out}
+function groupHTML(obj){const entries=Object.entries(obj).sort((a,b)=>b[1]-a[1]),max=Math.max(1,...entries.map(x=>x[1]));return entries.length?entries.map(([k,v])=>`<div class="report-line"><span>${esc(k)}</span><b>${money(v)}</b></div><div class="progress"><span style="width:${v/max*100}%"></span></div>`).join(""):'<div class="empty">कोई डेटा उपलब्ध नहीं है।</div>'}
+function renderReports(){const m=document.getElementById("reportMonth").value,arr=monthEntries(m),ex=sum(arr,"expense"),inc=sum(arr,"income"),bud=Number(data.budgets[m]||0);document.getElementById("reportTotals").innerHTML=`<div class="report-line"><span>कुल आमदनी</span><b class="income">${money(inc)}</b></div><div class="report-line"><span>कुल खर्च</span><b class="expense">${money(ex)}</b></div><div class="report-line"><span>शुद्ध बचत</span><b>${money(inc-ex)}</b></div><div class="report-line"><span>बजट</span><b>${bud?money(bud):"सेट नहीं"}</b></div><div class="report-line"><span>बजट से बचा</span><b>${bud?money(bud-ex):"—"}</b></div>`;document.getElementById("categoryReport").innerHTML=groupHTML(grouped(arr,"category"));document.getElementById("sectorReport").innerHTML=groupHTML(grouped(arr,"sector"))}
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"'}
+document.getElementById("exportCsv").onclick=()=>{const m=document.getElementById("reportMonth").value,arr=monthEntries(m);const rows=[["Type","Amount","Category","Sector","DateTime","Note"],...arr.map(e=>[e.type,e.amount,e.category,e.sector,e.dateTime,e.note])];const csv="\ufeff"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");download(csv,`ghar-kharcha-${m}.csv`,"text/csv;charset=utf-8")};
+document.getElementById("backupJson").onclick=()=>download(JSON.stringify(data,null,2),`ghar-kharcha-backup-${monthNow()}.json`,"application/json");
+function download(content,name,type){const a=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+document.getElementById("restoreFile").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(!confirm("Restore करने से मौजूदा डेटा बदल जाएगा। जारी रखें?"))return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.entries)||!Array.isArray(d.categories)||!Array.isArray(d.sectors)||!d.budgets)throw Error("गलत बैकअप फाइल");data=d;save();alert("बैकअप सफलतापूर्वक Restore हो गया।")}catch(err){alert("बैकअप फाइल सही नहीं है।") }e.target.value=""};
+function renderAll(){renderHome();renderEntries();renderTags();loadBudget();renderReports()}
+renderAll();
+if("serviceWorker" in navigator && location.protocol!=="file:"){navigator.serviceWorker.register("./sw.js").catch(()=>{});}
+</script>
+</body>
+</html>

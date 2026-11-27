@@ -1,0 +1,10 @@
+{
+  "name": "Ghar Kharcha Manager",
+  "short_name": "Ghar Kharcha",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f7f5",
+  "theme_color": "#176b55",
+  "description": "घर का बजट और खर्चा मैनेजर",
+  "icons": []
+}
